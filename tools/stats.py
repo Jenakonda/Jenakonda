@@ -83,9 +83,9 @@ def render(s):
     langs = sorted(s['langs'].items(), key=lambda kv: -kv[1])[:6]
     total = sum(v for _, v in langs) or 1
     fills = [PINK, 'url(#hO)', NAVY, OR, 'url(#hP)', 'url(#hN)']
-    CX0, CX1, CTOP, CH = 700, 930, 214, 184
+    CX0, CX1, CTOP, CH = 700, 930, 214, 202
     cake, legend = [], []
-    y = CTOP + 18
+    y = CTOP   # layers fill the cake from the very top; the frosting drips are drawn over them
     MIN_H = 10
     spare = CH - MIN_H * len(langs)
     for i, (name, v) in enumerate(langs):
