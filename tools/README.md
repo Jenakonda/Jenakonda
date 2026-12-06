@@ -8,6 +8,7 @@
 | `invite.py` | `assets/invitation.svg` (картка «YOU'RE (NOT) INVITED») і `assets/footer.svg` |
 | `stats.py` | картка «THE SCOREBOARD» з твоєю реальною статистикою (запускається щоночі в GitHub Actions) |
 | `party_snake.py` | «WHO ATE THE CAKE?» — змійка в ковпачку їсть сітку комітів (теж в Actions) |
+| `dividers.py` | смужки-розділювачі з рваного паперу (`divider_cut`, `divider_garland`, `divider_wave`, `divider_crumbs`) |
 | `riso.py` | «рушій» ризографії: фарби, растр, зерно паперу (сам нічого не малює) |
 
 ## Запуск
@@ -17,6 +18,7 @@ cd tools
 pip install -r requirements.txt     # numpy + pillow
 python banner.py
 python invite.py
+python dividers.py
 ```
 
 Потім закомить оновлені файли з `assets/`. Папка `build/` — тимчасові шари, її комітити не треба.

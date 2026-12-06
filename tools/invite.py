@@ -38,12 +38,13 @@ for i, (k, v, col) in enumerate(rows_):
     dur = n * 0.03
     a, b = t / CYC * 100, (t + dur) / CYC * 100
     clips.append(f'<clipPath id="c{i}"><rect class="r{i}" x="{X0-2}" y="{y-28}" width="{wpx:.0f}" height="38"/></clipPath>')
-    css.append(f'.r{i}{{animation:r{i} {CYC}s infinite}}@keyframes r{i}{{0%,{a:.2f}%{{transform:translateX(-{wpx:.0f}px);animation-timing-function:steps({n},end)}}{b:.2f}%,96%{{transform:translateX(0)}}96.01%,100%{{transform:translateX(-{wpx:.0f}px)}}}}')
+    # frame 0 shows the full text, so renderers that draw a single static frame (GitHub mobile app) still show it
+    css.append(f'.r{i}{{animation:r{i} {CYC}s infinite}}@keyframes r{i}{{0%{{transform:translateX(0)}}0.3%,{a:.2f}%{{transform:translateX(-{wpx:.0f}px);animation-timing-function:steps({n},end)}}{b:.2f}%,100%{{transform:translateX(0)}}}}')
     rows.append(f'<g clip-path="url(#c{i})"><text x="{X0}" y="{y}" xml:space="preserve"><tspan fill="{NAVY}" opacity=".55">{html.escape(key)}</tspan><tspan fill="{col}" font-weight="700">{html.escape(v)}</tspan></text></g>')
     t += dur + .35
 stamp_t = t / CYC * 100
-css.append(f'.stamp{{opacity:0;transform-origin:1060px 300px;animation:st {CYC}s infinite}}'
-           f'@keyframes st{{0%,{stamp_t:.1f}%{{opacity:0;transform:rotate(-14deg) scale(1.6)}}{stamp_t+1.2:.1f}%,96%{{opacity:.9;transform:rotate(-14deg) scale(1)}}96.01%,100%{{opacity:0}}}}')
+css.append(f'.stamp{{transform-origin:1060px 300px;animation:st {CYC}s infinite}}'
+           f'@keyframes st{{0%{{opacity:.9;transform:rotate(-14deg) scale(1)}}0.3%,{stamp_t:.1f}%{{opacity:0;transform:rotate(-14deg) scale(1.6)}}{stamp_t+1.2:.1f}%,100%{{opacity:.9;transform:rotate(-14deg) scale(1)}}}}')
 
 title = "YOU'RE (NOT) INVITED"
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">

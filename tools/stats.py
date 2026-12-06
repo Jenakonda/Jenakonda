@@ -86,8 +86,10 @@ def render(s):
     CX0, CX1, CTOP, CH = 700, 930, 214, 184
     cake, legend = [], []
     y = CTOP + 18
+    MIN_H = 10
+    spare = CH - MIN_H * len(langs)
     for i, (name, v) in enumerate(langs):
-        h = max(14, round(CH * v / total))
+        h = MIN_H + round(spare * v / total)
         cake.append(f'<rect x="{CX0}" y="{y}" width="{CX1-CX0}" height="{h}" fill="{fills[i]}"/>'
                     f'<polygon points="{CX1},{y} {CX1+46},{y-28} {CX1+46},{y-28+h} {CX1},{y+h}" fill="{fills[i]}"/>')
         ly = 196 + i * 40

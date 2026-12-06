@@ -43,45 +43,58 @@ def render(total, weeks):
     def level(c):
         if c == 0: return 0
         return 1 + sum(c > t for t in q)
-    STYLE = {0: (1.8, NAVY, .22), 1: (3.2, NAVY, .9), 2: (4.4, OR, 1), 3: (5.6, OR, 1), 4: (7, PINK, 1)}
+    STYLE = {0: (2.2, NAVY, .38), 1: (3.2, NAVY, .9), 2: (4.4, OR, 1), 3: (5.6, OR, 1), 4: (7, PINK, 1)}
 
-    # boustrophedon path through every week column (down, up, down, ...)
-    pts, cells = [(GX - 60, GY + 10)], []
-    for ci, w in enumerate(weeks):
-        x = GX + ci * CELL + CELL / 2
-        order = list(range(7)) if ci % 2 == 0 else list(range(6, -1, -1))
-        for wd in order:
-            pts.append((x, GY + wd * CELL + CELL / 2))
-    end_x = GX + len(weeks) * CELL + 120
-    pts.append((end_x, pts[-1][1]))
-    path = 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts)
-    # distance along the path for each cell
+    # route: crawl through every day of the grid, week by week (down, up, down, ...).
+    # Entering from the left edge and leaving past the right edge happens at dash speed,
+    # so the gap between two laps is a blink, not a long trip.
     import math
-    dist, L = [0.0], 0.0
-    for a, b in zip(pts, pts[1:]):
-        L += math.dist(a, b); dist.append(L)
-    SPEED = 300.0                      # px per second
-    T_MOVE = L / SPEED
-    T = T_MOVE + 3.5                   # full cycle
-    lookup = {}
-    k = 1
+    cx_ = lambda ci: GX + ci * CELL + CELL / 2
+    cy_ = lambda wd: GY + wd * CELL + CELL / 2
+    CRAWL, DASH = 300.0, 1600.0        # px per second
+    TAIL = 16 * 15 + 40
+    pts, speed, mark = [(-TAIL, cy_(0))], [], {}
     for ci, w in enumerate(weeks):
-        order = list(range(7)) if ci % 2 == 0 else list(range(6, -1, -1))
+        order = range(7) if ci % 2 == 0 else range(6, -1, -1)
         for wd in order:
-            lookup[(ci, wd)] = dist[k] / SPEED; k += 1
+            pts.append((cx_(ci), cy_(wd)))
+            speed.append(DASH if len(pts) == 2 else CRAWL)   # first hop = the quick entrance
+            mark[(ci, wd)] = len(pts) - 1
+    pts.append((W + TAIL, pts[-1][1]))
+    speed.append(DASH)                                       # quick exit
+    path = 'M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in pts)
+    dist, times, L, Tm = [0.0], [0.0], 0.0, 0.0
+    for (p1, p2), v in zip(zip(pts, pts[1:]), speed):
+        seg = math.dist(p1, p2)
+        L += seg; Tm += seg / v
+        dist.append(L); times.append(Tm)
+    T_MOVE = Tm
+    T = T_MOVE + 0.05
+    frames = ''.join(f'{100 * t / T:.3f}%{{offset-distance:{100 * d / L:.3f}%}}' for d, t in zip(dist, times))
+    SPEED = CRAWL
 
-    dots = []
+    # confetti: a few pieces pop out of every day you coded, more for bigger days
+    rnd = random.Random(42)
+    PIECES = {1: 2, 2: 3, 3: 4, 4: 6}
+    confetti, dots = [], []
     for ci, w in enumerate(weeks):
         for wd, c, _ in w:
             lv = level(c)
             r, col, op = STYLE[lv]
-            cx, cy = GX + ci * CELL + CELL / 2, GY + wd * CELL + CELL / 2
-            t = lookup[(ci, wd)]
-            dots.append(f'<circle class="d" cx="{cx}" cy="{cy}" r="{r}" fill="{col}" opacity="{op}" style="animation-delay:{t:.2f}s;transform-origin:{cx}px {cy}px"/>')
+            x, y = cx_(ci), cy_(wd)
+            t = times[mark[(ci, wd)]]
+            dots.append(f'<circle class="d" cx="{x}" cy="{y}" r="{r}" fill="{col}" opacity="{op}" style="animation-delay:{t:.2f}s;transform-origin:{x}px {y}px"/>')
+            for _ in range(PIECES.get(lv, 0)):
+                ang = rnd.uniform(0, 2 * math.pi); d = rnd.uniform(18, 16 + 5 * lv)
+                ink = rnd.choice([PINK, OR, NAVY])
+                shape = (f'<rect x="{x-2.2:.1f}" y="{y-1.3:.1f}" width="4.4" height="2.6"' if rnd.random() < .6
+                         else f'<circle cx="{x}" cy="{y}" r="1.9"')
+                confetti.append(f'{shape} fill="{ink}" class="cf" style="--dx:{d*math.cos(ang):.1f}px;--dy:{d*math.sin(ang)-3:.1f}px;'
+                                f'--r:{rnd.choice([-1,1])*rnd.randint(90,300)}deg;animation-delay:{t:.2f}s;transform-origin:{x}px {y}px"/>')
 
     # body: party pennants that follow the head along the path
     body = []
-    N, GAP = 16, 0.05
+    N, GAP = 16, 15 / SPEED          # one pennant every 15 px
     cols = [PINK, OR, NAVY]
     for i in range(N, 0, -1):
         s = 1 - i / (N * 2.2)
@@ -120,7 +133,6 @@ def render(total, weeks):
         paper_grain(640, 165, gp)
     grain = b64(gp)
 
-    p_move = T_MOVE / T * 100
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
 <title>Who ate the cake? A party snake in a party hat eats {total} contributions from the last year.</title>
 <style>
@@ -131,10 +143,12 @@ text{{font-family:SM,ui-monospace,monospace;font-size:17px}}
 .t{{font-family:AB,Impact,sans-serif;font-size:42px}}
 .ink{{mix-blend-mode:multiply}}
 .d{{animation:eat {T:.2f}s linear infinite}}
-@keyframes eat{{0%{{transform:scale(1.6)}}1.5%{{transform:scale(0)}}62%{{transform:scale(0)}}66%{{transform:scale(1.35)}}70%,100%{{transform:scale(1)}}}}
+@keyframes eat{{0%{{transform:scale(1.6)}}{100*.1/T:.2f}%{{transform:scale(0)}}{100*4/T:.2f}%{{transform:scale(0)}}{100*4.3/T:.2f}%{{transform:scale(1.35)}}{100*4.6/T:.2f}%,100%{{transform:scale(1)}}}}
+.cf{{opacity:0;animation:pop {T:.2f}s ease-out infinite}}
+@keyframes pop{{0%{{opacity:0;transform:translate(0,0) rotate(0)}}{100*.05/T:.2f}%{{opacity:1}}{100*.45/T:.2f}%{{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--r));animation-timing-function:ease-in}}{100*1.2/T:.2f}%{{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 14px)) rotate(var(--r))}}100%{{opacity:0}}}}
 .seg{{offset-path:path("{path}");offset-rotate:auto;animation:go {T:.2f}s linear infinite}}
 .head{{offset-rotate:0deg}}
-@keyframes go{{0%{{offset-distance:0%}}{p_move:.2f}%,100%{{offset-distance:100%}}}}
+@keyframes go{{{frames}100%{{offset-distance:100%}}}}
 </style>
 <rect width="{W}" height="{H}" fill="{PAPER}"/>
 <g class="ink">
@@ -146,6 +160,7 @@ text{{font-family:SM,ui-monospace,monospace;font-size:17px}}
 {legend}
 </g>
 <g class="ink">{''.join(body)}{head}</g>
+<g class="ink">{''.join(confetti)}</g>
 <image class="ink" width="{W}" height="{H}" href="data:image/png;base64,{grain}" preserveAspectRatio="none"/>
 </svg>'''
 
