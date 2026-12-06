@@ -1,4 +1,4 @@
-name: contribution snake
+name: profile cards
 
 on:
   schedule:
@@ -14,11 +14,25 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - uses: Platane/snk/svg-only@v3
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
         with:
-          github_user_name: ${{ github.repository_owner }}
-          outputs: |
-            dist/snake.svg?palette=github-dark&color_snake=#ff4fa3&color_dots=#2b2458,#5c3a6e,#ff7b2c,#ff5f8f,#ff4fa3
+          python-version: "3.12"
+
+      - name: riso stats card
+        run: |
+          pip install numpy pillow
+          python tools/stats.py --out dist/stats.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATS_USER: ${{ github.repository_owner }}
+
+      - name: party snake
+        run: python tools/party_snake.py --out dist/party_snake.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATS_USER: ${{ github.repository_owner }}
 
       - uses: crazy-max/ghaction-github-pages@v4
         with:
