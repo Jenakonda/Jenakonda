@@ -91,7 +91,7 @@ foot = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {FW} {FH}" width
 <text class="t mv" x="{FW/2+4}" y="64" text-anchor="middle" fill="url(#d)">THANKS FOR (NOT) COMING</text>
 <text class="t" x="{FW/2}" y="60" text-anchor="middle" fill="{NAVY}">THANKS FOR (NOT) COMING</text>
 <g class="h" style="transform-origin:272px 50px"><path d="M272 66 L254 48 A10 10 0 0 1 272 36 A10 10 0 0 1 290 48 Z" fill="{PINK}"/></g><g class="h" style="transform-origin:1008px 50px"><path d="M1008 66 L990 48 A10 10 0 0 1 1008 36 A10 10 0 0 1 1026 48 Z" fill="{PINK}"/></g>
-<text x="{FW/2}" y="96" text-anchor="middle" fill="{OR}" font-weight="700" font-size="17">NEXT ISSUE: NEXT YEAR  ·  PRINTED IN KYIV  ·  1 OF 1 COPIES</text>
+<text x="{FW/2}" y="96" text-anchor="middle" fill="{OR}" font-weight="700" font-size="17">NEXT ISSUE: NEXT YEAR  ·  1 OF 1 COPIES</text>
 </g>
 <image class="ink" width="{FW}" height="{FH}" href="data:image/png;base64,{grain}" preserveAspectRatio="none"/>
 </svg>'''

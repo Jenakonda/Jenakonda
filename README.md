@@ -6,7 +6,7 @@
 
 <img src="https://img.shields.io/badge/party_for-one-ff4fa3?style=flat-square&labelColor=2b2458" />
 <img src="https://img.shields.io/badge/guests-0-ff7b2c?style=flat-square&labelColor=2b2458" />
-<img src="https://img.shields.io/badge/printed_in-Kyiv-f6efe6?style=flat-square&labelColor=2b2458" />
+<img src="https://img.shields.io/badge/candles-1%2F2_lit-f6efe6?style=flat-square&labelColor=2b2458" />
 <img src="https://komarev.com/ghpvc/?username=Jenakonda&label=people%20who%20stopped%20by&color=ff4fa3&style=flat-square&labelColor=2b2458" />
 
 </div>
@@ -23,14 +23,11 @@
 
 ### `PAGE 03 — THE SCOREBOARD`
 
-<p align="left">
-  <img height="165" src="https://github-readme-stats.vercel.app/api?username=Jenakonda&show_icons=true&hide_border=true&bg_color=f6efe6&title_color=ff4fa3&text_color=2b2458&icon_color=ff7b2c&ring_color=ff4fa3&custom_title=party%20stats" />
-  <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=Jenakonda&layout=compact&hide_border=true&bg_color=f6efe6&title_color=ff4fa3&text_color=2b2458&custom_title=what%20was%20on%20the%20menu" />
-</p>
+<img src="https://raw.githubusercontent.com/Jenakonda/Jenakonda/output/stats.svg" width="100%" alt="The scoreboard: commits, contributions, pull requests, stars, and languages shown as cake layers." />
 
 ### `PAGE 04 — WHO ATE THE CAKE?`
 
-<img src="https://raw.githubusercontent.com/Jenakonda/Jenakonda/output/snake.svg" width="100%" alt="a pink snake eating the contribution graph" />
+<img src="https://raw.githubusercontent.com/Jenakonda/Jenakonda/output/party_snake.svg" width="100%" alt="Who ate the cake? A party snake in a party hat eats the contribution grid." />
 
 <div align="center">
 <br/>

@@ -126,7 +126,7 @@ for (x, y, r, ink) in [(700, 90, 14, navy), (1225, 230, 10, navy), (760, 205, 8,
 for (x, y) in [(26, 26), (W - 26, 26), (26, H - 26), (W - 26, H - 26)]:
     navy.outline_ellipse((x - 7, y - 7, x + 7, y + 7), 2)
     navy.line([(x - 13, y), (x + 13, y)], 2); navy.line([(x, y - 13), (x, y + 13)], 2)
-navy.text((W - 46, H - 30), 'RISO · 3 INKS · KYIV · EDITION OF 1', font('mono', 13), anchor='rs')
+navy.text((W - 46, H - 30), 'RISO · 3 INKS · EDITION OF 1', font('mono', 13), anchor='rs')
 for i, k in enumerate(['pink', 'orange', 'navy']):
     P[k].rect((W - 46 - 3 * 18 + i * 18, H - 64, W - 46 - 3 * 18 + i * 18 + 13, H - 51), 1.0)
 
