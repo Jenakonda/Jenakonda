@@ -18,7 +18,7 @@
 <img src="assets/divider_garland.svg" width="100%" alt="party favors" />
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=py,cs,cpp,rust,nodejs,react,bootstrap,postgres,mongodb,docker,git,linux,androidstudio,blender,figma&theme=light&perline=8" />
+  <img src="https://skillicons.dev/icons?i=py,cs,cpp,rust,nodejs,react,bootstrap,postgres,mongodb,docker,git,linux,blender,figma&theme=light&perline=8" />
 </p>
 
 <img src="assets/divider_wave.svg" width="100%" alt="" />
