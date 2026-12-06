@@ -171,5 +171,5 @@ if __name__ == '__main__':
     a = ap.parse_args()
     total, weeks = demo() if a.demo else fetch(os.environ.get('STATS_USER', 'Jenakonda'), os.environ['GITHUB_TOKEN'])
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    open(a.out, 'w').write(render(total, weeks))
+    open(a.out, 'w', encoding='utf-8').write(render(total, weeks))
     print('party snake ->', a.out, total, 'contributions')

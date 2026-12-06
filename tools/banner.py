@@ -199,5 +199,5 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{
 <g class="ink">{''.join(conf)}</g>
 <image class="ink" width="{W}" height="{H}" href="{grain}" preserveAspectRatio="none"/>
 </svg>'''
-open(os.path.join(ASSETS, 'banner.svg'), 'w').write(svg)
+open(os.path.join(ASSETS, 'banner.svg'), 'w', encoding='utf-8').write(svg)
 print(len(svg) // 1024, 'KB')

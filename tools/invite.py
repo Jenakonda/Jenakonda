@@ -74,7 +74,7 @@ text{{font-family:SM,ui-monospace,monospace;font-size:{FS}px}}
 <text x="1060" y="296" text-anchor="middle" fill="{PINK}" class="t" style="font-size:30px">NO SHOWS</text><text x="1060" y="326" text-anchor="middle" fill="{PINK}" font-weight="700" font-size="17">— 0 / 0 RSVP —</text></g>
 <image class="ink" width="{W}" height="{H}" href="data:image/png;base64,{grain}" preserveAspectRatio="none"/>
 </svg>'''
-open(os.path.join(ASSETS, 'invitation.svg'), 'w').write(svg)
+open(os.path.join(ASSETS, 'invitation.svg'), 'w', encoding='utf-8').write(svg)
 
 # ------------------------- footer -------------------------
 FW, FH = 1280, 120
@@ -96,5 +96,5 @@ foot = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {FW} {FH}" width
 </g>
 <image class="ink" width="{FW}" height="{FH}" href="data:image/png;base64,{grain}" preserveAspectRatio="none"/>
 </svg>'''
-open(os.path.join(ASSETS, 'footer.svg'), 'w').write(foot)
+open(os.path.join(ASSETS, 'footer.svg'), 'w', encoding='utf-8').write(foot)
 print('invitation.svg + footer.svg done')

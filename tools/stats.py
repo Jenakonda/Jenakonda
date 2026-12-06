@@ -155,5 +155,5 @@ if __name__ == '__main__':
     a = ap.parse_args()
     data = DEMO if a.demo else fetch(os.environ.get('STATS_USER', 'Jenakonda'), os.environ['GITHUB_TOKEN'])
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    open(a.out, 'w').write(render(data))
+    open(a.out, 'w', encoding='utf-8').write(render(data))
     print('stats card ->', a.out, {k: v for k, v in data.items() if k != 'langs'})

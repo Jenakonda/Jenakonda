@@ -30,7 +30,7 @@ def wrap(name, seed, body, css='', fonts=()):
 <g clip-path="url(#paper)"><g class="ink">{body}</g>
 <image class="ink" width="{W}" height="{H}" href="data:image/png;base64,{GRAIN}" preserveAspectRatio="none"/></g>
 </svg>'''
-    open(os.path.join(ASSETS, name), 'w').write(svg)
+    open(os.path.join(ASSETS, name), 'w', encoding='utf-8').write(svg)
     print(name, len(svg) // 1024, 'KB')
 
 # 1 ---- cut here ----
@@ -47,14 +47,16 @@ scissors = (f'<g class="sc"><g transform="translate(0 {H/2})">'
             f'<g transform="scale(1 -1)"><g class="up">{scissor_half()}</g></g>'
             f'<circle r="3.2" fill="{OR}" stroke="{NAVY}" stroke-width="1.5"/><circle r="1" fill="{NAVY}"/></g></g>')
 wrap('divider_cut.svg', 1,
-     f'<line x1="40" y1="{H/2}" x2="{W-40}" y2="{H/2}" stroke="{NAVY}" stroke-width="3" stroke-dasharray="12 9"/>'
-     f'<line class="cutline" x1="40" y1="{H/2}" x2="{W-40}" y2="{H/2}" stroke="{PAPER}" stroke-width="5"/>'
+     # the dashed line is hidden by a mask whose black half-plane rides on the same `sc` animation as the
+     # scissors, so everything behind the pivot (where the blades cross) is already cut -- never out of sync
+     f'<mask id="cutmask" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">'
+     f'<rect width="{W}" height="{H}" fill="#fff"/><rect class="sc" x="{-W}" y="0" width="{W}" height="{H}" fill="#000"/></mask>'
+     f'<line x1="40" y1="{H/2}" x2="{W-40}" y2="{H/2}" stroke="{NAVY}" stroke-width="3" stroke-dasharray="12 9" mask="url(#cutmask)"/>'
      f'<rect x="{W-330}" y="{H/2-14}" width="290" height="28" fill="{PAPER}"/>'
      f'<text x="{W-44}" y="{H/2+6}" text-anchor="end" fill="{PINK}" font-size="16">CUT HERE · KEEP THE INVITE</text>'
      f'{scissors}',
      css=f'.up{{transform-origin:0 0;animation:snip .45s ease-in-out infinite}}@keyframes snip{{0%,100%{{transform:rotate(-13deg)}}50%{{transform:rotate(-1deg)}}}}'
-         f'.sc{{animation:sc 9s ease-in-out infinite}}@keyframes sc{{0%{{transform:translateX(70px)}}10%{{transform:translateX(70px)}}85%,100%{{transform:translateX({W-360}px)}}}}'
-         f'.cutline{{stroke-dasharray:{W} {W};animation:cl 9s ease-in-out infinite}}@keyframes cl{{0%,10%{{stroke-dashoffset:{W}}}85%,100%{{stroke-dashoffset:{360}}}}}',
+         f'.sc{{animation:sc 9s ease-in-out infinite}}@keyframes sc{{0%{{transform:translateX(70px)}}10%{{transform:translateX(70px)}}85%,100%{{transform:translateX({W-360}px)}}}}',
      fonts=('SM',))
 
 # 2 ---- garland + label ----
