@@ -71,7 +71,7 @@ text{{font-family:SM,ui-monospace,monospace;font-size:{FS}px}}
 </g>
 <g class="ink">{''.join(rows)}</g>
 <g class="ink stamp"><rect x="950" y="252" width="220" height="96" rx="10" fill="none" stroke="{PINK}" stroke-width="6"/><rect x="960" y="262" width="200" height="76" rx="6" fill="none" stroke="{PINK}" stroke-width="2"/>
-<text x="1060" y="296" text-anchor="middle" fill="{PINK}" class="t" style="font-size:30px">NO SHOWS</text><text x="1060" y="326" text-anchor="middle" fill="{PINK}" font-weight="700" font-size="17">— 0 / 0 RSVP —</text></g>
+<text x="1060" y="296" text-anchor="middle" fill="{PINK}" class="t" style="font-size:30px">SOLD OUT</text><text x="1060" y="326" text-anchor="middle" fill="{PINK}" font-weight="700" font-size="15">— ONE SLICE LEFT —</text></g>
 <image class="ink" width="{W}" height="{H}" href="data:image/png;base64,{grain}" preserveAspectRatio="none"/>
 </svg>'''
 open(os.path.join(ASSETS, 'invitation.svg'), 'w', encoding='utf-8').write(svg)
