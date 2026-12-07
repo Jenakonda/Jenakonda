@@ -23,7 +23,7 @@ rows_ = [
     ('WHAT', 'Software Engineering student @ KNU, Kyiv', NAVY),
     ('NOW BAKING', 'ByteNews / AutoLab / Cheating Daddy Krypton', OR),
     ('AFTER HOURS', 'local LLMs / voice cloning / photography', NAVY),
-    ('GUESTS', '0  (RSVP via pull request)', PINK),
+    ('GUESTS', '0  (the cake is all mine)', PINK),
     ('DRESS CODE', 'clown makeup optional, bugs mandatory', NAVY),
 ]
 H = Y0 + LH * len(rows_) + 70
