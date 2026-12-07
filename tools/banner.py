@@ -37,56 +37,69 @@ for k in range(14):
     p0 = (CX + 120 * math.cos(a), CY - 10 + 120 * math.sin(a))
     orange.poly([p0, p1, p2], 0.28)
 
-# plate
-plate_box = (790, 330, 1170, 392)
-orange.ellipse(plate_box, 0.3)
-navy.outline_ellipse(plate_box, 4)
-navy.outline_ellipse((830, 340, 1130, 382), 2, .8)
+# plate: thick rim, tinted well, contact shadow. Everything under it is repainted, so nothing shows through.
+RX, RY = 105, 30                       # round cake: radii of the top / base ellipses
+TY, BY = 214, 332                      # y of the top-rim centre and of the base-ellipse centre
+PL = (CX - 195, BY - 46, CX + 195, BY + 46)
+PLO = (PL[0], PL[1] + 10, PL[2], PL[3] + 10)          # underside of the plate = thickness
+S = Plate(W, H)                        # scratch plate, only used for its masks
+def wipe(m):
+    for k in P.values():
+        k.erase(m)
+m_lo = S.ellipse(PLO); wipe(m_lo)
+orange.ellipse(PLO, 0.5); navy.outline_ellipse(PLO, 4)
+m_top = S.ellipse(PL); wipe(m_top)
+orange.ellipse(PL, 0.3); navy.outline_ellipse(PL, 4)
+navy.outline_ellipse((PL[0] + 44, PL[1] + 15, PL[2] - 44, PL[3] - 15), 2, .8)
+navy.ellipse((CX - RX - 18, BY - RY - 2, CX + RX + 18, BY + RY + 12), 0.35)      # contact shadow
 
-# cake slice: front face, side face, top face
-F = [(850, 250), (1050, 250), (1050, 352), (850, 352)]
-S = [(1050, 250), (1112, 212), (1112, 310), (1050, 352)]
-T = [(850, 250), (1050, 250), (1112, 212), (912, 212)]
-layers = [(252, 272, 'cream'), (272, 292, 'orange'), (292, 306, 'pink'), (306, 324, 'cream'), (324, 352, 'orange')]
+# round layer cake
+def arc(ink, box, w):                  # lower (front) half of an ellipse
+    return ink._stamp(lambda d: d.arc(box, 0, 180, fill=255, width=w), 1.0)
+def ell(y, ry=RY): return (CX - RX, y - ry, CX + RX, y + ry)
+sil = np.maximum.reduce([S.ellipse(ell(TY)), S.rect((CX - RX, TY, CX + RX, BY)), S.ellipse(ell(BY))])
+wipe(sil)
+def band_mask(y0, y1):
+    return np.clip(np.maximum(S.rect((CX - RX, y0, CX + RX, y1)), S.ellipse(ell(y1))) - S.ellipse(ell(y0)), 0, 1)
+layers = [(TY, 246, 'cream'), (246, 268, 'orange'), (268, 282, 'pink'), (282, 304, 'cream'), (304, BY, 'orange')]
 for (y0, y1, kind) in layers:
+    m = band_mask(y0, y1)
     if kind == 'orange':
-        orange.rect((850, y0, 1050, y1), 1.0)
+        orange.mask(m, 1.0)
     elif kind == 'pink':
-        pink.rect((850, y0, 1050, y1), 1.0)
+        pink.mask(m, 1.0)
     else:
-        orange.rect((850, y0, 1050, y1), 0.18)
-# side face: same layers, sheared, plus navy shade
-for (y0, y1, kind) in layers:
-    pts = [(1050, y0), (1112, y0 - 38 + (y0 - 252) * .02), (1112, min(310, y1 - 38 + (y1 - 252) * .02)), (1050, y1)]
-    if kind == 'orange':
-        orange.poly(pts, 1.0)
-    elif kind == 'pink':
-        pink.poly(pts, 1.0)
-    else:
-        orange.poly(pts, .18)
-navy.poly(S, 0.3)
-# top frosting
-pink.poly(T, 0.85)
-# drips over the front
-for (x, l) in [(862, 22), (890, 12), (925, 30), (960, 16), (998, 26), (1030, 14)]:
-    pink.ellipse((x - 9, 246, x + 9, 262), 1.0)
-    pink.rect((x - 5, 252, x + 5, 252 + l), 1.0)
-    pink.ellipse((x - 6, 248 + l, x + 6, 258 + l), 1.0)
-pink.rect((850, 246, 1050, 256), 1.0)
-# sprinkles
-for _ in range(26):
-    x = random.uniform(880, 1090); y = random.uniform(216, 246)
-    a = random.uniform(0, math.pi)
-    ink = random.choice([navy, orange])
-    ink.line([(x, y), (x + 7 * math.cos(a), y + 3 * math.sin(a))], 3)
-# outlines
-for poly_ in (F, S, T):
-    navy.outline_poly(poly_, 4)
+        orange.mask(m, .18)
+body = band_mask(TY, BY)
+navy.mask(body * (np.arange(W)[None, :] > CX + RX * .5), .28)       # shade on the right side
+pink.ellipse(ell(TY), 0.85)                                          # top frosting
+# drips over the front rim
+for (dx, l) in [(-80, 20), (-52, 12), (-22, 28), (10, 14), (44, 24), (74, 12)]:
+    x = CX + dx; y = TY + RY * math.sqrt(1 - (dx / RX) ** 2)
+    pink.rect((x - 6, y - 6, x + 6, y + l), 1.0)
+    pink.ellipse((x - 6, y + l - 6, x + 6, y + l + 6), 1.0)
+    navy.line([(x - 6, y + 2), (x - 6, y + l)], 3); navy.line([(x + 6, y + 2), (x + 6, y + l)], 3)
+    arc(navy, (x - 6, y + l - 6, x + 6, y + l + 6), 3)
+# sprinkles on the top
+rnd = random.Random(11)
+n = 0
+while n < 26:
+    x = rnd.uniform(CX - RX + 12, CX + RX - 12); y = rnd.uniform(TY - RY + 6, TY + RY - 10)
+    if ((x - CX) / (RX - 14)) ** 2 + ((y - TY) / (RY - 8)) ** 2 > 1:
+        continue
+    a = rnd.uniform(0, math.pi); n += 1
+    rnd.choice([navy, orange]).line([(x, y), (x + 7 * math.cos(a), y + 3 * math.sin(a))], 3)
+# outlines: rim, walls, base, layer seams
+navy.outline_ellipse(ell(TY), 4)
+navy.line([(CX - RX, TY), (CX - RX, BY)], 4); navy.line([(CX + RX, TY), (CX + RX, BY)], 4)
+arc(navy, ell(BY), 4)
+for (y0, y1, kind) in layers[:-1]:
+    arc(navy, ell(y1), 3)
 
 # candles
 CANDLES = [(948, 150), (1018, 140)]
 for i, (x, y) in enumerate(CANDLES):
-    top, bot = y, 232 - (i * 6)
+    top, bot = y, 224 - (i * 14)
     (pink if i == 0 else orange).rect((x, top, x + 16, bot), 1.0)
     for sy in range(top + 6, bot, 16):
         navy.poly([(x, sy), (x + 16, sy - 6), (x + 16, sy + 2), (x, sy + 8)], .45)
@@ -96,19 +109,19 @@ for i, (x, y) in enumerate(CANDLES):
     (pink if i == 0 else orange).ellipse((x + 12, top + 8, x + 20, top + 26), 1.0)
 
 # fallen party hat on the left
-hat = [(730, 352), (812, 300), (826, 372)]
+hat = [(685, 352), (767, 300), (781, 372)]
 orange.poly(hat, 1.0)
-for (x, y) in [(770, 345), (797, 322), (810, 352)]:
+for (x, y) in [(725, 345), (752, 322), (765, 352)]:
     pink.ellipse((x - 6, y - 6, x + 6, y + 6), 1.0)
 navy.outline_poly(hat, 3)
-pink.ellipse((722, 344, 740, 362), 1.0); navy.outline_ellipse((722, 344, 740, 362), 2)
+pink.ellipse((677, 344, 695, 362), 1.0); navy.outline_ellipse((677, 344, 695, 362), 2)
 # elastic string
-navy.line([(812, 300), (830, 330), (826, 372)], 2, .9)
+navy.line([(767, 300), (785, 330), (781, 372)], 2, .9)
 
 # static confetti
 for _ in range(38):
     x = random.uniform(660, 1250); y = random.uniform(30, 420)
-    if 830 < x < 1120 and 140 < y < 395:
+    if 775 < x < 1180 and 130 < y < 400:
         continue
     ink = random.choice([pink, orange, navy])
     a = random.uniform(0, math.pi)

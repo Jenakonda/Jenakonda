@@ -5,7 +5,7 @@ Runs inside GitHub Actions (see .github/workflows/snake.yml):
 Local test without network:
     python tools/stats.py --demo --out assets/stats_demo.svg
 """
-import argparse, base64, datetime, html, json, os, urllib.request
+import argparse, base64, datetime, html, json, math, os, random, urllib.request
 from riso import INKS, PAPER, FONTS, BUILD, paper_grain
 
 PINK, OR, NAVY = INKS['pink'], INKS['orange'], INKS['navy']
@@ -83,15 +83,18 @@ def render(s):
     langs = sorted(s['langs'].items(), key=lambda kv: -kv[1])[:6]
     total = sum(v for _, v in langs) or 1
     fills = [PINK, 'url(#hO)', NAVY, OR, 'url(#hP)', 'url(#hN)']
-    CX0, CX1, CTOP, CH = 700, 930, 214, 202
+    ccx, crx, cry, CTOP, CH = 835, 105, 28, 214, 202   # round cake: centre x, radii, y of the top rim, body height
     cake, legend = [], []
     y = CTOP   # layers fill the cake from the very top; the frosting drips are drawn over them
     MIN_H = 10
     spare = CH - MIN_H * len(langs)
+    def band(y0, y1, f):
+        d = f'M{ccx-crx} {y0} A{crx} {cry} 0 0 0 {ccx+crx} {y0} L{ccx+crx} {y1} A{crx} {cry} 0 0 1 {ccx-crx} {y1}Z'
+        return (f'<path d="{d}" fill="{PAPER}"/>'
+                f'<path d="{d}" fill="{f}" stroke="{NAVY}" stroke-width="2.5" stroke-linejoin="round"/>')
     for i, (name, v) in enumerate(langs):
         h = MIN_H + round(spare * v / total)
-        cake.append(f'<rect x="{CX0}" y="{y}" width="{CX1-CX0}" height="{h}" fill="{fills[i]}"/>'
-                    f'<polygon points="{CX1},{y} {CX1+46},{y-28} {CX1+46},{y-28+h} {CX1},{y+h}" fill="{fills[i]}"/>')
+        cake.append(band(y, y + h, fills[i]))
         ly = 196 + i * 40
         pct = round(100 * v / total)
         legend.append(f'<rect x="1010" y="{ly-16}" width="20" height="20" fill="{fills[i]}" stroke="{NAVY}" stroke-width="2"/>'
@@ -99,17 +102,32 @@ def render(s):
                       f'<text x="1226" y="{ly}" text-anchor="end" fill="{NAVY}" opacity=".7">{pct}%</text>')
         y += h
     bottom = y
-    cake.append(f'<polygon points="{CX0},{CTOP} {CX1},{CTOP} {CX1+46},{CTOP-28} {CX0+46},{CTOP-28}" fill="{PINK}"/>')
-    cake.append(f'<polygon points="{CX1},{CTOP} {CX1+46},{CTOP-28} {CX1+46},{CTOP-10} {CX1},{CTOP+18}" fill="{PINK}"/>')
-    for k, dx in enumerate(range(CX0 + 14, CX1, 34)):
-        cake.append(f'<path d="M{dx-11} {CTOP} q0 {16 + (k % 3) * 7} 11 {16 + (k % 3) * 7} q11 0 11 -{16 + (k % 3) * 7}Z" fill="{PINK}" stroke="{NAVY}" stroke-width="2"/>')
-    outline = (f'<g fill="none" stroke="{NAVY}" stroke-width="4" stroke-linejoin="round">'
-               f'<rect x="{CX0}" y="{CTOP}" width="{CX1-CX0}" height="{bottom-CTOP}"/>'
-               f'<polygon points="{CX1},{CTOP} {CX1+46},{CTOP-28} {CX1+46},{bottom-28} {CX1},{bottom}"/>'
-               f'<polygon points="{CX0},{CTOP} {CX1},{CTOP} {CX1+46},{CTOP-28} {CX0+46},{CTOP-28}"/></g>'
-               f'<ellipse cx="{(CX0+CX1)//2+20}" cy="{bottom+14}" rx="170" ry="18" fill="none" stroke="{NAVY}" stroke-width="3"/>')
-    cx = (CX0 + CX1) // 2 + 20
-    ct = CTOP - 14  # candle stands on the top face
+
+    # plate: thick rim, tinted well, contact shadow under the cake -- the cake stands IN it, not above it
+    pcy, prx, pry = bottom + 3, crx + 58, cry + 14
+    plate = (f'<ellipse cx="{ccx}" cy="{pcy+9}" rx="{prx}" ry="{pry}" fill="{PAPER}" stroke="{NAVY}" stroke-width="3"/>'
+             f'<ellipse cx="{ccx}" cy="{pcy+9}" rx="{prx}" ry="{pry}" fill="url(#hO)" opacity=".55"/>'
+             f'<ellipse cx="{ccx}" cy="{pcy}" rx="{prx}" ry="{pry}" fill="{PAPER}" stroke="{NAVY}" stroke-width="3"/>'
+             f'<ellipse cx="{ccx}" cy="{pcy}" rx="{prx}" ry="{pry}" fill="url(#hO)" opacity=".28"/>'
+             f'<ellipse cx="{ccx}" cy="{pcy}" rx="{prx-30}" ry="{pry-12}" fill="none" stroke="{NAVY}" stroke-width="1.5" opacity=".6"/>'
+             f'<ellipse cx="{ccx}" cy="{bottom+2}" rx="{crx+14}" ry="{cry+7}" fill="{NAVY}" opacity=".2"/>')
+    # frosting drips hang over the front rim, then the pink top with sprinkles
+    drips = ''
+    for dx, L in [(-80, 12), (-52, 18), (-22, 10), (10, 16), (44, 9), (74, 14)]:
+        yy = CTOP + cry * math.sqrt(1 - (dx / crx) ** 2)
+        drips += (f'<path d="M{ccx+dx-7} {yy:.1f} v{L} a7 7 0 0 0 14 0 v-{L}Z" fill="{PINK}" '
+                  f'stroke="{NAVY}" stroke-width="2.5" stroke-linejoin="round"/>')
+    drips += f'<ellipse cx="{ccx}" cy="{CTOP}" rx="{crx}" ry="{cry}" fill="{PINK}" stroke="{NAVY}" stroke-width="3.5"/>'
+    rnd, n = random.Random(5), 0
+    while n < 16:
+        sx, sy = rnd.uniform(ccx - crx, ccx + crx), rnd.uniform(CTOP - cry, CTOP + cry)
+        if ((sx - ccx) / (crx - 14)) ** 2 + ((sy - CTOP) / (cry - 8)) ** 2 > 1:
+            continue
+        n += 1
+        drips += (f'<line x1="{sx-4:.1f}" y1="{sy:.1f}" x2="{sx+4:.1f}" y2="{sy:.1f}" stroke="{OR if n % 2 else NAVY}" '
+                  f'stroke-width="3" stroke-linecap="round" transform="rotate({rnd.randint(-70, 70)} {sx:.1f} {sy:.1f})"/>')
+    cx = ccx
+    ct = CTOP + 4  # candle stands on the top face
     candle = (f'<rect x="{cx-7}" y="{ct-46}" width="14" height="46" fill="{OR}" stroke="{NAVY}" stroke-width="3"/>'
               f'<line x1="{cx}" y1="{ct-46}" x2="{cx}" y2="{ct-56}" stroke="{NAVY}" stroke-width="3"/>'
               f'<g class="fl"><path d="M{cx} {ct-86} C{cx+14} {ct-68} {cx+12} {ct-54} {cx} {ct-54} C{cx-12} {ct-54} {cx-14} {ct-68} {cx} {ct-86}Z" fill="{OR}"/>'
@@ -124,7 +142,7 @@ def render(s):
 text{{font-family:SM,ui-monospace,monospace;font-size:19px}}
 .t{{font-family:AB,Impact,sans-serif;font-size:50px}} .n{{font-family:AB,Impact,sans-serif;font-size:34px}}
 .ink{{mix-blend-mode:multiply}}
-.fl{{transform-origin:{cx}px {CTOP-68}px;animation:fl .2s steps(1) infinite alternate}}
+.fl{{transform-origin:{cx}px {ct-54}px;animation:fl .2s steps(1) infinite alternate}}
 @keyframes fl{{0%{{transform:scale(1,1) rotate(-3deg)}}50%{{transform:scale(.9,1.1) rotate(2deg)}}100%{{transform:scale(1.05,.95) rotate(4deg)}}}}
 </style>
 <defs>
@@ -141,10 +159,10 @@ text{{font-family:SM,ui-monospace,monospace;font-size:19px}}
 {''.join(left)}
 <text x="700" y="64" fill="{NAVY}" font-weight="700">WHAT WAS ON THE MENU</text>
 <text x="700" y="88" fill="{NAVY}" opacity=".6" font-size="15">languages, sliced by bytes of code</text>
-{''.join(cake)}{outline}{candle}
 {''.join(legend)}
 <text x="64" y="{H-14}" fill="{NAVY}" opacity=".55" font-size="13">REPRINTED NIGHTLY · LAST PRINT {today}</text>
 </g>
+<g>{plate}{''.join(cake)}{drips}{candle}</g>
 <image class="ink" width="{W}" height="{H}" href="data:image/png;base64,{grain}" preserveAspectRatio="none"/>
 </svg>'''
 
