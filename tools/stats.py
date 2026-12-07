@@ -73,7 +73,7 @@ def render(s):
     # ---- left: stats rows ----
     rows = [('COMMITS THIS YEAR', s['commits'], OR), ('CONTRIBUTIONS', s['contribs'], OR),
             ('PULL REQUESTS', s['prs'], NAVY), ('ISSUES OPENED', s['issues'], NAVY),
-            ('STARS EARNED', s['stars'], PINK), ('PUBLIC REPOS', s['repos'], NAVY), ('GUESTS AT THE PARTY', 0, PINK)]
+            ('STARS EARNED', s['stars'], PINK), ('PUBLIC REPOS', s['repos'], NAVY), ('GUESTS AT THE PARTY', s['followers'], PINK)]
     left = []
     for i, (k, v, c) in enumerate(rows):
         y = 168 + i * 42
