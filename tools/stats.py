@@ -9,6 +9,7 @@ import argparse, base64, datetime, html, json, math, os, random, urllib.request
 from riso import INKS, PAPER, FONTS, BUILD, paper_grain
 
 PINK, OR, NAVY = INKS['pink'], INKS['orange'], INKS['navy']
+GLAZE = '#fffaf3'   # white icing on top, so the top never blends into a pink first layer
 
 QUERY = """
 query($login: String!) {
@@ -115,16 +116,16 @@ def render(s):
     drips = ''
     for dx, L in [(-80, 12), (-52, 18), (-22, 10), (10, 16), (44, 9), (74, 14)]:
         yy = CTOP + cry * math.sqrt(1 - (dx / crx) ** 2)
-        drips += (f'<path d="M{ccx+dx-7} {yy:.1f} v{L} a7 7 0 0 0 14 0 v-{L}Z" fill="{PINK}" '
+        drips += (f'<path d="M{ccx+dx-7} {yy:.1f} v{L} a7 7 0 0 0 14 0 v-{L}Z" fill="{GLAZE}" '
                   f'stroke="{NAVY}" stroke-width="2.5" stroke-linejoin="round"/>')
-    drips += f'<ellipse cx="{ccx}" cy="{CTOP}" rx="{crx}" ry="{cry}" fill="{PINK}" stroke="{NAVY}" stroke-width="3.5"/>'
+    drips += f'<ellipse cx="{ccx}" cy="{CTOP}" rx="{crx}" ry="{cry}" fill="{GLAZE}" stroke="{NAVY}" stroke-width="3.5"/>'
     rnd, n = random.Random(5), 0
     while n < 16:
         sx, sy = rnd.uniform(ccx - crx, ccx + crx), rnd.uniform(CTOP - cry, CTOP + cry)
         if ((sx - ccx) / (crx - 14)) ** 2 + ((sy - CTOP) / (cry - 8)) ** 2 > 1:
             continue
         n += 1
-        drips += (f'<line x1="{sx-4:.1f}" y1="{sy:.1f}" x2="{sx+4:.1f}" y2="{sy:.1f}" stroke="{OR if n % 2 else NAVY}" '
+        drips += (f'<line x1="{sx-4:.1f}" y1="{sy:.1f}" x2="{sx+4:.1f}" y2="{sy:.1f}" stroke="{(OR, NAVY, PINK)[n % 3]}" '
                   f'stroke-width="3" stroke-linecap="round" transform="rotate({rnd.randint(-70, 70)} {sx:.1f} {sy:.1f})"/>')
     cx = ccx
     ct = CTOP + 4  # candle stands on the top face
