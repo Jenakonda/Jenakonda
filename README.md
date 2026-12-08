@@ -18,9 +18,21 @@
 <img src="assets/divider_garland.svg" width="100%" alt="party favors" />
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=py,cs,cpp,rust,nodejs,react,bootstrap,postgres,mongodb,docker,linux,blender,figma&theme=light&perline=8" />
+  <img src="https://skillicons.dev/icons?i=py&theme=light" width="48" height="48" alt="Python" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=cs&theme=light" width="48" height="48" alt="C#" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=cpp&theme=light" width="48" height="48" alt="C++" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=rust&theme=light" width="48" height="48" alt="Rust" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=nodejs&theme=light" width="48" height="48" alt="Node.js" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=react&theme=light" width="48" height="48" alt="React" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=bootstrap&theme=light" width="48" height="48" alt="Bootstrap" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=postgres&theme=light" width="48" height="48" alt="PostgreSQL" />
   <br/>
-  <img src="https://img.shields.io/badge/n8n-2b2458?style=for-the-badge&logo=n8n&logoColor=ff4fa3" alt="n8n" />
+  <img src="https://skillicons.dev/icons?i=mongodb&theme=light" width="48" height="48" alt="MongoDB" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=docker&theme=light" width="48" height="48" alt="Docker" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=linux&theme=light" width="48" height="48" alt="Linux" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=blender&theme=light" width="48" height="48" alt="Blender" />&nbsp;
+  <img src="https://skillicons.dev/icons?i=figma&theme=light" width="48" height="48" alt="Figma" />&nbsp;
+  <img src="assets/n8n.svg" width="48" height="48" alt="n8n" />
 </p>
 
 <img src="assets/divider_wave.svg" width="100%" alt="" />
