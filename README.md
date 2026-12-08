@@ -19,6 +19,8 @@
 
 <p align="center">
   <img src="https://skillicons.dev/icons?i=py,cs,cpp,rust,nodejs,react,bootstrap,postgres,mongodb,docker,linux,blender,figma&theme=light&perline=8" />
+  <br/>
+  <img src="https://img.shields.io/badge/n8n-2b2458?style=for-the-badge&logo=n8n&logoColor=ff4fa3" alt="n8n" />
 </p>
 
 <img src="assets/divider_wave.svg" width="100%" alt="" />
